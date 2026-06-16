@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각 보물지도 프로토타입</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #e9f4ee 0%, #dcefe6 100%);
+      font-family: "Gowun Dodum", system-ui, sans-serif;
+      color: #23423a;
+    }
+    .card {
+      background: #fff;
+      border-radius: 28px;
+      box-shadow: 0 14px 34px -16px rgba(31,90,72,0.45);
+      padding: 48px 56px;
+      max-width: 520px;
+      width: 90%;
+      text-align: center;
+    }
+    .icon { font-size: 64px; margin-bottom: 16px; }
+    h1 { font-family: "Jua", sans-serif; font-size: 2rem; margin: 0 0 8px; color: #23423a; }
+    p { color: #5e7c73; font-size: 1.05rem; margin: 0 0 36px; line-height: 1.6; }
+    .links { display: flex; flex-direction: column; gap: 14px; }
+    a {
+      display: flex; align-items: center; gap: 14px;
+      text-decoration: none;
+      border-radius: 16px;
+      padding: 18px 24px;
+      font-family: "Jua", sans-serif;
+      font-size: 1.15rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 10px 22px -10px rgba(31,90,72,0.35);
+    }
+    a:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -10px rgba(31,90,72,0.45); }
+    .student { background: #2fb67d; color: #fff; }
+    .teacher { background: #fff; color: #23423a; border: 2px solid #d6e7de; }
+    .badge { font-size: 1.5rem; }
+    .label { flex: 1; text-align: left; }
+    .sub { font-family: "Gowun Dodum", system-ui; font-size: 0.82rem; opacity: 0.8; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">🗺️</div>
+    <h1>생각 보물지도</h1>
+    <p>복면산 A8 + 1A = 51 — 사고 경로를 함께 탐험하는 인터랙티브 프로토타입</p>
+    <div class="links">
+      <a href="student.html" class="student">
+        <span class="badge">🧭</span>
+        <span class="label">
+          학생용 화면
+          <div class="sub">보물지도를 탐험하며 길을 선택해요</div>
+        </span>
+        <span>›</span>
+      </a>
+      <a href="teacher.html" class="teacher">
+        <span class="badge">🗺️</span>
+        <span class="label">
+          교사용 화면
+          <div class="sub">우리 반 경로 분포·학생별 지원·새 길 승인</div>
+        </span>
+        <span>›</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

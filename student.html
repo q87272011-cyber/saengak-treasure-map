@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각 보물지도 · 학생 화면</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --ink: #23423a;
+  --ink-soft: #5e7c73;
+  --parch: #eaf4ee;
+  --parch-deep: #d6e7de;
+  --leaf: #2fb67d;
+  --leaf-deep: #1e8e60;
+  --coral: #ef9c77;
+  --coral-deep: #c2603c;
+  --blue: #4c95d6;
+  --gold: #f2a11e;
+  --purple: #9a7bd0;
+  --line: #d6e7de;
+  --shadow: 0 14px 34px -16px rgba(31, 90, 72, 0.45);
+  --radius: 22px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(160deg, #e9f4ee 0%, #dcefe6 100%);
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(14px, 2.4vw, 30px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.8vw, 22px);
+}
+
+/* ---------- header ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.brand-mark {
+  font-size: clamp(34px, 3.6vw, 48px);
+  filter: drop-shadow(0 3px 6px rgba(31, 90, 72, 0.22));
+}
+
+.brand-text h1 {
+  font-family: "Jua", sans-serif;
+  margin: 0;
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: 0.5px;
+  color: var(--ink);
+}
+
+.brand-text p {
+  margin: 2px 0 0;
+  font-size: clamp(14px, 1.5vw, 18px);
+  color: var(--ink-soft);
+}
+
+.progress-track { display: flex; gap: 10px; }
+
+.progress-track .dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--line);
+  transition: all 0.3s ease;
+}
+
+.progress-track .dot.active {
+  background: var(--leaf);
+  border-color: var(--leaf-deep);
+  box-shadow: 0 0 0 4px #cff0e0;
+  transform: scale(1.18);
+}
+
+/* ---------- stage layout ---------- */
+.stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(14px, 2vw, 26px);
+  align-items: stretch;
+}
+
+/* ---------- map panel ---------- */
+.map-panel { display: flex; }
+
+.map-frame {
+  position: relative;
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.map-frame::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px dashed var(--parch-deep);
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.map-svg {
+  width: 100%;
+  height: auto;
+  flex: 1;
+  border-radius: 16px;
+  display: block;
+}
+
+.map-caption {
+  margin-top: 12px;
+  text-align: center;
+  font-family: "Jua", sans-serif;
+  font-size: clamp(17px, 1.9vw, 23px);
+  color: var(--ink-soft);
+  min-height: 1.4em;
+}
+
+/* svg pieces */
+.route-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 14;
+  transition: stroke 0.3s, stroke-width 0.3s, opacity 0.3s;
+}
+.route-line.preview { stroke-width: 11; opacity: 0.95; }
+.route-line.dim { opacity: 0.18; }
+.route-line.ghost { stroke-dasharray: 2 12; opacity: 0.28; }
+.route-line.active { stroke-width: 13; opacity: 1; }
+.route-line.connector { stroke-width: 13; stroke-dasharray: 2 10; opacity: 0.7; }
+
+.print {
+  transition: opacity 0.35s ease;
+}
+
+.marker-label {
+  font-family: "Jua", sans-serif;
+  font-size: 26px;
+  fill: var(--ink);
+}
+
+.avatar-pin { transition: transform 0.5s cubic-bezier(.34,1.3,.5,1); }
+
+/* ---------- quest panel ---------- */
+.quest-panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.6vw, 18px);
+}
+
+.problem-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(16px, 1.8vw, 22px);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.problem-tag {
+  display: inline-block;
+  font-family: "Jua", sans-serif;
+  font-size: clamp(14px, 1.5vw, 18px);
+  color: var(--leaf-deep);
+  background: #e3f5ec;
+  padding: 5px 16px;
+  border-radius: 999px;
+}
+
+.problem-eq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 8px;
+  flex-wrap: wrap;
+}
+
+.eq-cell {
+  font-family: "Jua", sans-serif;
+  font-size: clamp(28px, 4vw, 48px);
+  width: clamp(40px, 5vw, 62px);
+  height: clamp(48px, 6vw, 72px);
+  line-height: clamp(48px, 6vw, 72px);
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: 0 3px 10px -4px rgba(31, 90, 72, 0.3);
+}
+
+.eq-cell.solved-cell { background: #fff3da; border-color: var(--gold); color: #a16a09; }
+.eq-cell.found { background: #e3f5ec; border-color: var(--leaf); color: var(--leaf-deep); animation: pop 0.4s ease; }
+
+.eq-op {
+  font-family: "Jua", sans-serif;
+  font-size: clamp(26px, 3.6vw, 42px);
+  color: var(--ink-soft);
+  margin: 0 2px;
+}
+
+.problem-rule {
+  margin: 0;
+  font-size: clamp(15px, 1.6vw, 19px);
+  color: var(--ink-soft);
+}
+
+/* ---------- scene ---------- */
+.scene {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(18px, 2vw, 26px);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.5vw, 16px);
+  animation: fade 0.4s ease;
+}
+
+.scene-eyebrow {
+  font-family: "Jua", sans-serif;
+  color: var(--leaf-deep);
+  font-size: clamp(15px, 1.6vw, 19px);
+  margin: 0;
+}
+
+.scene-q {
+  font-family: "Jua", sans-serif;
+  font-size: clamp(21px, 2.6vw, 31px);
+  margin: 0;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.scene-hint {
+  margin: 0;
+  font-size: clamp(14px, 1.6vw, 18px);
+  color: var(--ink-soft);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(14px, 1.7vw, 19px);
+  font-family: inherit;
+  font-size: clamp(16px, 1.8vw, 21px);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.choice:hover, .choice:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -14px rgba(31, 90, 72, 0.5);
+  outline: none;
+}
+
+.choice:hover { border-color: var(--choice-color, var(--leaf)); }
+.choice.is-previewing { border-color: var(--choice-color, var(--leaf)); background: var(--choice-tint, #eef8f2); }
+
+.choice-dot {
+  flex: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--choice-color, var(--leaf));
+  box-shadow: 0 0 0 4px var(--choice-tint, rgba(47,182,125,0.18));
+}
+
+.choice-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.choice-title { font-family: "Jua", sans-serif; font-size: 1.05em; }
+.choice-sub { font-size: 0.82em; color: var(--ink-soft); }
+
+.choice-arrow { flex: none; color: var(--ink-soft); font-size: 1.1em; }
+
+.choice.tried {
+  opacity: 0.7;
+  border-style: dashed;
+}
+.choice.tried::after {
+  content: "살펴봄";
+  font-size: 0.7em;
+  color: var(--ink-soft);
+  margin-left: auto;
+}
+
+/* feedback box */
+.feedback {
+  border-radius: 16px;
+  padding: clamp(14px, 1.8vw, 20px);
+  font-size: clamp(16px, 1.8vw, 20px);
+  line-height: 1.5;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  animation: fade 0.3s ease;
+}
+.feedback .fb-icon { font-size: 1.5em; flex: none; }
+.feedback.good { background: #e3f5ec; border: 2px solid var(--leaf); color: var(--leaf-deep); }
+.feedback.clash { background: #fbe0d2; border: 2px solid var(--coral); color: var(--coral-deep); }
+.feedback.clue { background: #e6f1fb; border: 2px solid var(--blue); color: #2f6aa3; }
+.feedback.note { background: #fff3da; border: 2px solid var(--gold); color: #a16a09; }
+
+.inline-msg {
+  margin: 0;
+  font-size: clamp(13px, 1.5vw, 16px);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fff3da;
+  border: 1px dashed var(--gold);
+  color: #a16a09;
+  animation: fade 0.3s ease;
+}
+
+/* actions */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+
+.btn {
+  font-family: "Jua", sans-serif;
+  font-size: clamp(16px, 1.8vw, 21px);
+  border: none;
+  border-radius: 14px;
+  padding: clamp(13px, 1.6vw, 17px) clamp(22px, 2.6vw, 32px);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
+  box-shadow: 0 10px 22px -10px rgba(31, 90, 72, 0.5);
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+.btn:active { transform: translateY(1px) scale(.99); box-shadow: 0 4px 12px -8px rgba(31, 90, 72, 0.5); }
+
+.btn.primary { background: var(--leaf); color: #fff; }
+.btn.coral { background: var(--coral); color: #fff; }
+.btn.blue { background: var(--blue); color: #fff; }
+.btn.gold { background: var(--gold); color: #fff; }
+.btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: 0 8px 18px -10px rgba(31, 90, 72, 0.4); }
+
+/* propose */
+.propose-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.propose-box textarea {
+  font-family: inherit;
+  font-size: clamp(14px, 1.6vw, 17px);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  resize: vertical;
+  min-height: 110px;
+  background: #fff;
+  color: var(--ink);
+}
+.propose-box textarea:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px #ece2f8; }
+
+/* complete summary */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.summary li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: clamp(13px, 1.5vw, 16px);
+}
+.summary { list-style: none; padding: 0; margin: 0; }
+.summary .step-num {
+  flex: none;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--leaf); color: #fff;
+  font-family: "Jua", sans-serif; font-size: 0.85em;
+}
+
+.badge {
+  align-self: center;
+  font-family: "Jua", sans-serif;
+  font-size: clamp(16px, 2vw, 22px);
+  color: var(--leaf-deep);
+  background: #e3f5ec;
+  border: 2px solid var(--leaf);
+  border-radius: 999px;
+  padding: 8px 22px;
+}
+
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 880px) {
+  .stage { grid-template-columns: 1fr; }
+  .map-frame { min-height: 320px; }
+}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">🧭</span>
+        <div class="brand-text">
+          <h1>생각 보물지도</h1>
+          <p>우리 반이 함께 그리는 사고 경로</p>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <span class="dot" data-step="1"></span>
+        <span class="dot" data-step="2"></span>
+        <span class="dot" data-step="3"></span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- 왼쪽: 보물지도 -->
+      <section class="map-panel" aria-label="우리 반 보물지도">
+        <div class="map-frame">
+          <svg class="map-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="사고 경로 지도">
+            <defs>
+              <radialGradient id="parchment" cx="50%" cy="40%" r="80%">
+                <stop offset="0%" stop-color="#f4fbf7" />
+                <stop offset="60%" stop-color="#e8f4ee" />
+                <stop offset="100%" stop-color="#d9ebe1" />
+              </radialGradient>
+            </defs>
+            <rect x="0" y="0" width="1000" height="560" fill="url(#parchment)" rx="22" />
+            <g class="map-decor" id="mapDecor"></g>
+            <g class="map-routes" id="mapRoutes"></g>
+            <g class="map-prints" id="mapPrints"></g>
+            <g class="map-markers" id="mapMarkers"></g>
+            <g class="map-avatar" id="mapAvatar"></g>
+          </svg>
+          <div class="map-caption" id="mapCaption">손을 올린 길의 미리보기를 보여줘요.</div>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 질문/선택 패널 -->
+      <section class="quest-panel" aria-label="문제와 선택">
+        <div class="problem-card">
+          <span class="problem-tag">오늘의 보물 문제 · 복면산</span>
+          <div class="problem-eq" id="problemEq">
+            <span class="eq-cell">A</span><span class="eq-cell">8</span>
+            <span class="eq-op">+</span>
+            <span class="eq-cell">1</span><span class="eq-cell">A</span>
+            <span class="eq-op">=</span>
+            <span class="eq-cell solved-cell">5</span><span class="eq-cell solved-cell">1</span>
+          </div>
+          <p class="problem-rule">같은 글자 A는 같은 숫자예요.</p>
+        </div>
+
+        <div class="scene" id="scene"><!-- JS가 채움 --></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+"use strict";
+
+/* ============================================================
+   생각 보물지도 · 학생용 인터랙티브 프로토타입
+   - 복면산 A8 + 1A = 51 (같은 A는 같은 숫자)
+   - 사고 경로를 직접 선택하며 보물지도를 탐험한다
+   - 캐릭터가 지나온 만큼만 경로가 그려지고, 길을 갈아탈 때는
+     리셋하지 않고 현재 위치에서 새 길로 이어붙인다(트레일 방식)
+   ============================================================ */
+
+const START = [110, 330];
+const TREASURE = [905, 250];
+
+/* 4개의 사고 경로 — 미리보기/색/지도 좌표 */
+const PATHS = {
+  unit: {
+    label: "일의 자리부터 본다",
+    sub: "8 + A의 끝자리를 먼저 따져봐요",
+    color: "#2fb67d",
+    tint: "rgba(47,182,125,0.16)",
+    preview: "8과 A의 일의 자리부터 따져보는 방향이에요.",
+    points: [START, [300, 312], [500, 300], [700, 280], TREASURE],
+  },
+  tens: {
+    label: "십의 자리부터 본다",
+    sub: "A + 1 = 5처럼 보이는 길",
+    color: "#ef9c77",
+    tint: "rgba(239,156,119,0.18)",
+    preview: "A와 1의 십의 자리부터 따져보는 방향이에요.",
+    points: [START, [280, 240], [430, 150], [545, 95]],
+  },
+  carry: {
+    label: "올림이 있는지 먼저 본다",
+    sub: "올림이 필요한지 따져봐요",
+    color: "#4c95d6",
+    tint: "rgba(76,149,214,0.16)",
+    preview: "올림이 있는지부터 살펴보는 방향이에요.",
+    points: [START, [300, 405], [490, 445], [670, 410], [850, 330]],
+  },
+  propose: {
+    label: "직접 방법을 추가한다",
+    sub: "내가 떠올린 새 방법을 제안해요",
+    color: "#9a7bd0",
+    tint: "rgba(154,123,208,0.18)",
+    preview: "내가 떠올린 새 방법으로 가는 방향이에요.",
+    points: [START, [255, 430], [375, 510]],
+  },
+};
+
+/* ============================================================
+   장면(Scene) 정의 — 상태 기계
+   각 장면: { step, path, progress, render(state) -> HTML, ... }
+   ============================================================ */
+const SCENES = {
+  /* ---------- S1: 첫 질문 + 경로 미리보기 ---------- */
+  q1: {
+    step: 1,
+    path: null,
+    progress: 0,
+    caption: "마음에 드는 길에 손을 올리면 미리보기를 볼 수 있어요.",
+    render() {
+      const cards = Object.keys(PATHS).map((key) => {
+        const p = PATHS[key];
+        return `
+          <li>
+            <button class="choice" data-path="${key}" data-action="choosePath"
+              style="--choice-color:${p.color};--choice-tint:${p.tint}">
+              <span class="choice-dot"></span>
+              <span class="choice-body">
+                <span class="choice-title">${p.label}</span>
+                <span class="choice-sub">${p.sub}</span>
+              </span>
+              <span class="choice-arrow">›</span>
+            </button>
+          </li>`;
+      }).join("");
+      return `
+        <p class="scene-eyebrow">탐험 시작</p>
+        <h2 class="scene-q">지금 어떤 방법이 떠오르나요?</h2>
+        <p class="scene-hint">정답을 맞히기 전에, 먼저 가고 싶은 <b>길</b>을 골라요. 길에 손을 올리면 그 길이 어느 <b>방향</b>으로 향하는지 지도에서 살짝 보여줘요.</p>
+        <ul class="choices">${cards}</ul>`;
+    },
+  },
+
+  /* ---------- 길1: 일의 자리 ---------- */
+  unit_q: {
+    step: 2,
+    path: "unit",
+    progress: 0.35,
+    caption: "일의 자리 길에 발자국을 남겼어요.",
+    render() {
+      return `
+        <p class="scene-eyebrow">길 1 · 일의 자리부터</p>
+        <h2 class="scene-q">8 + A의 끝자리가 1이 되려면<br>A는 몇일까요?</h2>
+        <p class="scene-hint">끝자리만 맞으면 돼요. 떠오르는 수를 골라보세요.</p>
+        <ul class="choices">
+          <li><button class="choice" data-action="answer" data-key="A1"
+            data-msg="8 + 1 = 9 라서 끝자리가 1이 아니에요. 다른 수도 살펴볼까요?">
+            <span class="choice-dot" style="--choice-color:#2fb67d"></span>
+            <span class="choice-body"><span class="choice-title">A = 1</span></span></button></li>
+          <li><button class="choice" data-action="advance" data-go="unit_check"
+            style="--choice-color:#2fb67d;--choice-tint:rgba(47,182,125,0.16)">
+            <span class="choice-dot" style="--choice-color:#2fb67d"></span>
+            <span class="choice-body"><span class="choice-title">A = 3</span></span>
+            <span class="choice-arrow">›</span></button></li>
+          <li><button class="choice" data-action="answer" data-key="A7"
+            data-msg="8 + 7 = 15 라서 끝자리가 5예요. 51의 1과 맞지 않아요. 다시 살펴볼까요?">
+            <span class="choice-dot" style="--choice-color:#2fb67d"></span>
+            <span class="choice-body"><span class="choice-title">A = 7</span></span></button></li>
+        </ul>
+        <div class="actions"><button class="btn ghost" data-action="goto" data-go="q1">‹ 다른 길 보기</button></div>`;
+    },
+  },
+
+  unit_check: {
+    step: 2,
+    path: "unit",
+    progress: 0.68,
+    caption: "좋은 단서를 찾았어요! 거의 다 왔어요.",
+    render() {
+      return `
+        <div class="feedback good"><span class="fb-icon">✨</span>
+          <span><b>좋아요!</b> 8 + 3 = 11 이라서 끝자리가 1이고, 올림 1이 생겨요. 이 길은 다음 단서로 이어져요.</span></div>
+        <h2 class="scene-q">A = 3을 넣어 확인해볼까요?<br><span style="font-size:0.8em;color:var(--ink-soft)">38 + 13 = ?</span></h2>
+        <ul class="choices">
+          <li><button class="choice" data-action="answer" data-key="c41"
+            data-msg="38 + 13을 다시 더해볼까요? 일의 자리 8+3과 올림을 함께 살펴봐요.">
+            <span class="choice-dot" style="--choice-color:#2fb67d"></span>
+            <span class="choice-body"><span class="choice-title">41</span></span></button></li>
+          <li><button class="choice" data-action="advance" data-go="solved"
+            style="--choice-color:#2fb67d;--choice-tint:rgba(47,182,125,0.16)">
+            <span class="choice-dot" style="--choice-color:#2fb67d"></span>
+            <span class="choice-body"><span class="choice-title">51</span></span>
+            <span class="choice-arrow">›</span></button></li>
+          <li><button class="choice" data-action="answer" data-key="c61"
+            data-msg="조금 커요. 38 + 13의 십의 자리에서 올림을 한 번 더 확인해볼까요?">
+            <span class="choice-dot" style="--choice-color:#2fb67d"></span>
+            <span class="choice-body"><span class="choice-title">61</span></span></button></li>
+        </ul>
+        <div class="actions"><button class="btn ghost" data-action="goto" data-go="q1">‹ 다른 길 보기</button></div>`;
+    },
+  },
+
+  solved: {
+    step: 3,
+    path: "unit",
+    progress: 1,
+    found: true,
+    caption: "보물상자에 도착했어요! A = 3",
+    render() {
+      return `
+        <span class="badge">🏆 보물 발견 · A = 3</span>
+        <div class="feedback good"><span class="fb-icon">🗝️</span>
+          <span><b>정답을 찾았어요!</b> 38 + 13 = 51. 일의 자리부터 따라온 길이 보물상자로 이어졌어요.</span></div>
+        <p class="scene-hint">내 사고 경로를 우리 반 지도에 남길까요? 친구들에게는 익명으로 보여요.</p>
+        <div class="actions">
+          <button class="btn primary" data-action="advance" data-go="complete">우리 반 지도에 남기기</button>
+          <button class="btn ghost" data-action="goto" data-go="q1">다른 길도 탐험하기</button>
+        </div>`;
+    },
+  },
+
+  /* ---------- 길2: 십의 자리 (모순) ---------- */
+  tens_q: {
+    step: 2,
+    path: "tens",
+    progress: 0.5,
+    caption: "십의 자리 길로 올라가고 있어요.",
+    render() {
+      return `
+        <p class="scene-eyebrow">길 2 · 십의 자리부터</p>
+        <h2 class="scene-q">십의 자리를 A + 1 = 5로 보면<br>A는 몇일까요?</h2>
+        <p class="scene-hint">먼저 떠오르는 대로 골라봐요. 이 길이 어디로 이어지는지 함께 확인해요.</p>
+        <ul class="choices">
+          <li><button class="choice" data-action="advance" data-go="tens_clash"
+            style="--choice-color:#ef9c77;--choice-tint:rgba(239,156,119,0.18)">
+            <span class="choice-dot" style="--choice-color:#ef9c77"></span>
+            <span class="choice-body"><span class="choice-title">A = 4</span><span class="choice-sub">A + 1 = 5 이니까</span></span>
+            <span class="choice-arrow">›</span></button></li>
+        </ul>
+        <div class="actions"><button class="btn ghost" data-action="goto" data-go="q1">‹ 다른 길 보기</button></div>`;
+    },
+  },
+
+  tens_clash: {
+    step: 2,
+    path: "tens",
+    progress: 1,
+    caption: "여기서 조건과 부딪혔어요. 중요한 단서예요!",
+    render() {
+      return `
+        <div class="feedback clash"><span class="fb-icon">⚠️</span>
+          <span><b>여기서 조건과 부딪혔어요.</b> A = 4로 보면 십의 자리는 맞지만, 일의 자리에서 8 + 4 = 12가 되어 51의 1과 충돌해요.</span></div>
+        <p class="scene-hint">같은 A가 <b>모든 자리에서 같은 숫자</b>인지 다시 확인해볼까요? 이 충돌도 우리 반의 소중한 단서예요.</p>
+        <div class="actions">
+          <button class="btn coral" data-action="goto" data-go="q1">다른 길을 탐험해볼까요?</button>
+        </div>`;
+    },
+  },
+
+  /* ---------- 길3: 올림 먼저 (범위 좁히기) ---------- */
+  carry_q: {
+    step: 2,
+    path: "carry",
+    progress: 0.4,
+    caption: "올림을 살피는 길로 들어섰어요.",
+    render() {
+      return `
+        <p class="scene-eyebrow">길 3 · 올림이 있는지 먼저</p>
+        <h2 class="scene-q">결과의 일의 자리가 1이에요.<br>8 + A에서 올림이 필요할까요?</h2>
+        <ul class="choices">
+          <li><button class="choice" data-action="advance" data-go="carry_good"
+            style="--choice-color:#4c95d6;--choice-tint:rgba(76,149,214,0.16)">
+            <span class="choice-dot" style="--choice-color:#4c95d6"></span>
+            <span class="choice-body"><span class="choice-title">올림이 필요해요</span></span>
+            <span class="choice-arrow">›</span></button></li>
+          <li><button class="choice" data-action="answer" data-key="nocarry"
+            data-msg="8 + A가 그대로면 끝자리가 1이 되기 어려워요. 8에 무엇을 더해야 끝자리가 1이 될지 떠올려볼까요?">
+            <span class="choice-dot" style="--choice-color:#4c95d6"></span>
+            <span class="choice-body"><span class="choice-title">올림은 없어요</span></span></button></li>
+        </ul>
+        <div class="actions"><button class="btn ghost" data-action="goto" data-go="q1">‹ 다른 길 보기</button></div>`;
+    },
+  },
+
+  carry_good: {
+    step: 2,
+    path: "carry",
+    progress: 0.72,
+    caption: "단서 획득! A의 범위가 좁아졌어요.",
+    render() {
+      return `
+        <div class="feedback clue"><span class="fb-icon">🔍</span>
+          <span><b>맞아요!</b> 8 + A가 10을 넘어야 끝자리가 1이 될 수 있어요. 이 단서는 A의 범위를 좁혀줘요 (A는 3보다 크거나 같아요).</span></div>
+        <p class="scene-hint">이 단서를 들고 일의 자리를 자세히 살펴볼까요? 지금 위치에서 일의 자리 길로 갈아탈 수 있어요.</p>
+        <div class="actions">
+          <button class="btn blue" data-action="advance" data-go="unit_q">일의 자리 길로 이어가기</button>
+          <button class="btn ghost" data-action="goto" data-go="q1">다른 길 보기</button>
+        </div>`;
+    },
+  },
+
+  /* ---------- 길4: 직접 제안 ---------- */
+  propose: {
+    step: 2,
+    path: "propose",
+    progress: 0.6,
+    caption: "새로운 탐험 길을 그리고 있어요.",
+    render(state) {
+      return `
+        <p class="scene-eyebrow">길 4 · 직접 방법 추가</p>
+        <h2 class="scene-q">나만의 탐험 방법을 적어보세요</h2>
+        <p class="scene-hint">선생님이 확인하면 우리 반 지도에 새로운 길로 추가돼요.</p>
+        <div class="propose-box">
+          <textarea id="proposeInput" placeholder="예) 51에서 거꾸로 빼면서 A를 찾아본다">${state.proposalText || ""}</textarea>
+        </div>
+        <div class="actions">
+          <button class="btn gold" data-action="submitPropose">선생님께 제안하기</button>
+          <button class="btn ghost" data-action="goto" data-go="q1">‹ 다른 길 보기</button>
+        </div>`;
+    },
+  },
+
+  propose_sent: {
+    step: 2,
+    path: "propose",
+    progress: 1,
+    caption: "선생님께 새 길을 제안했어요.",
+    render(state) {
+      return `
+        <div class="feedback note"><span class="fb-icon">🚩</span>
+          <span><b>새로운 탐험 길이 제안됐어요.</b> 선생님이 확인하면 우리 반 지도에 추가돼요.</span></div>
+        <div class="inline-msg">내가 적은 방법: “${(state.proposalText || "").trim() || "(내용 없음)"}”</div>
+        <div class="actions">
+          <button class="btn gold" data-action="goto" data-go="q1">다른 길도 탐험해볼까요?</button>
+        </div>`;
+    },
+  },
+
+  /* ---------- S3: 제출 완료 ---------- */
+  complete: {
+    step: 3,
+    path: "unit",
+    progress: 1,
+    found: true,
+    caption: "내 생각이 우리 반 지도에 추가됐어요!",
+    render(state) {
+      const steps = (state.journey.length ? state.journey : ["일의 자리부터 보기", "A = 3 발견", "38 + 13 = 51 확인"])
+        .map((t, i) => `<li><span class="step-num">${i + 1}</span>${t}</li>`).join("");
+      return `
+        <span class="badge">🗺️ 지도에 발자국을 남겼어요</span>
+        <div class="feedback good"><span class="fb-icon">👣</span>
+          <span><b>네 생각이 우리 반 지도에 추가됐어!</b> 친구들에게는 익명으로 보이고, 선생님은 네 경로를 볼 수 있어요.</span></div>
+        <p class="scene-eyebrow">내가 지나온 길</p>
+        <ul class="summary">${steps}</ul>
+        <div class="actions">
+          <button class="btn primary" data-action="restart">처음부터 다시 탐험하기</button>
+        </div>`;
+    },
+  },
+};
+
+/* ============================================================
+   상태
+   ============================================================ */
+const state = {
+  sceneId: "q1",
+  previewPath: null,    // q1에서 손 올린 경로
+  continuation: null,   // 길을 갈아탔을 때: {fromPath, fromProgress, toPath}
+  ghosts: [],           // 지나갔다가 떠난 길의 트레일(흐리게 표시)
+  proposalText: "",
+  journey: [],
+};
+
+const JOURNEY_LABEL = {
+  unit_q: "일의 자리부터 보기",
+  unit_check: "A = 3 가능성 확인",
+  solved: "38 + 13 = 51 확인",
+  tens_q: "십의 자리부터 보기",
+  tens_clash: "8 + 4 = 12 충돌 발견",
+  carry_q: "올림 필요 여부 확인",
+  carry_good: "A ≥ 3 범위 좁히기",
+  propose: "새 방법 직접 제안",
+};
+
+/* ============================================================
+   지오메트리 헬퍼 (SVG)
+   ============================================================ */
+const NS = "http://www.w3.org/2000/svg";
+
+function el(tag, attrs, parent) {
+  const node = document.createElementNS(NS, tag);
+  for (const k in attrs) node.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function pointsToPath(pts) {
+  return pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
+}
+
+/* 누적 길이 배열 */
+function cumLengths(pts) {
+  const L = [0];
+  for (let i = 1; i < pts.length; i++) {
+    L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  }
+  return L;
+}
+function polyLength(pts) {
+  const L = cumLengths(pts);
+  return L[L.length - 1];
+}
+
+/* 경로를 따라 위치/각도 보간 (t: 0~1) */
+function pointAlong(pts, t) {
+  if (pts.length === 1) return { x: pts[0][0], y: pts[0][1], angle: 0 };
+  if (t <= 0) {
+    const dx = pts[1][0] - pts[0][0], dy = pts[1][1] - pts[0][1];
+    return { x: pts[0][0], y: pts[0][1], angle: (Math.atan2(dy, dx) * 180) / Math.PI };
+  }
+  const segs = [];
+  let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const dx = pts[i + 1][0] - pts[i][0];
+    const dy = pts[i + 1][1] - pts[i][1];
+    const len = Math.hypot(dx, dy);
+    segs.push({ a: pts[i], b: pts[i + 1], len, dx, dy });
+    total += len;
+  }
+  let target = t * total;
+  for (const s of segs) {
+    if (target <= s.len) {
+      const r = s.len === 0 ? 0 : target / s.len;
+      return { x: s.a[0] + s.dx * r, y: s.a[1] + s.dy * r, angle: (Math.atan2(s.dy, s.dx) * 180) / Math.PI };
+    }
+    target -= s.len;
+  }
+  const last = segs[segs.length - 1];
+  return { x: last.b[0], y: last.b[1], angle: (Math.atan2(last.dy, last.dx) * 180) / Math.PI };
+}
+
+/* 길이 기준 한 점 */
+function pointAtLen(pts, L, len) {
+  const total = L[L.length - 1];
+  if (len <= 0) return pts[0].slice();
+  if (len >= total) return pts[pts.length - 1].slice();
+  for (let i = 1; i < pts.length; i++) {
+    if (L[i] >= len) {
+      const r = (len - L[i - 1]) / (L[i] - L[i - 1]);
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * r, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * r];
+    }
+  }
+  return pts[pts.length - 1].slice();
+}
+
+/* 경로의 [fromProg, toProg] 구간만 잘라낸 폴리라인 */
+function subPolyline(pts, fromProg, toProg) {
+  if (toProg < fromProg) { const t = fromProg; fromProg = toProg; toProg = t; }
+  fromProg = Math.max(0, Math.min(1, fromProg));
+  toProg = Math.max(0, Math.min(1, toProg));
+  const L = cumLengths(pts);
+  const total = L[L.length - 1];
+  const a = fromProg * total, b = toProg * total;
+  const out = [pointAtLen(pts, L, a)];
+  for (let i = 0; i < pts.length; i++) {
+    if (L[i] > a && L[i] < b) out.push(pts[i].slice());
+  }
+  out.push(pointAtLen(pts, L, b));
+  return out;
+}
+
+/* 한 점을 폴리라인에 투영했을 때의 진행도(0~1) */
+function projectProg(pts, x, y) {
+  const L = cumLengths(pts);
+  const total = L[L.length - 1];
+  let best = Infinity, bestLen = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const ax = pts[i][0], ay = pts[i][1], bx = pts[i + 1][0], by = pts[i + 1][1];
+    const dx = bx - ax, dy = by - ay;
+    const seg = dx * dx + dy * dy;
+    let t = seg ? ((x - ax) * dx + (y - ay) * dy) / seg : 0;
+    t = Math.max(0, Math.min(1, t));
+    const px = ax + dx * t, py = ay + dy * t;
+    const d = (x - px) ** 2 + (y - py) ** 2;
+    if (d < best) { best = d; bestLen = L[i] + Math.hypot(px - ax, py - ay); }
+  }
+  return total ? bestLen / total : 0;
+}
+
+function footprint(parent, x, y, angle, color, opacity) {
+  const g = el("g", {
+    class: "print",
+    transform: `translate(${x},${y}) rotate(${angle})`,
+    opacity,
+  }, parent);
+  el("ellipse", { cx: 0, cy: -6, rx: 6, ry: 10, fill: color }, g);
+  el("circle", { cx: 5, cy: -14, r: 3, fill: color }, g);
+  return g;
+}
+
+/* 폴리라인 위에 일정 간격으로 발자국 찍기 */
+function footprintsAlong(parent, pts, color, opacity) {
+  const total = polyLength(pts);
+  if (total < 1) return;
+  const n = Math.max(1, Math.round(total / 52));
+  for (let i = 1; i <= n; i++) {
+    const pos = pointAlong(pts, i / (n + 1));
+    footprint(parent, pos.x, pos.y, pos.angle + 90, color, opacity);
+  }
+}
+
+/* 방향 화살표 (q1 미리보기) */
+function drawArrow(parent, x, y, angle, color, opacity, size) {
+  const g = el("g", { transform: `translate(${x},${y}) rotate(${angle})`, opacity }, parent);
+  el("path", {
+    d: `M${size} 0 L${-size * 0.45} ${-size * 0.75} L${-size * 0.45} ${size * 0.75} Z`,
+    fill: color,
+  }, g);
+  return g;
+}
+
+/* 경로의 앞부분만 잘라낸 폴리라인 (q1 미리보기 방향 표시용) */
+function partialPoints(pts, frac) {
+  return subPolyline(pts, 0, frac);
+}
+
+/* ============================================================
+   현재 여정(트레일) 만들기
+   - 일반: 현재 길을 0~progress 만큼만
+   - 길 갈아탐(continuation): 이전 길 + 연결선 + 새 길(현재 위치에서 이어짐)
+   각 세그먼트: { points, color, foot, connector }
+   ============================================================ */
+function journeySegments() {
+  const sc = SCENES[state.sceneId];
+  if (!sc.path) return [];
+
+  if (state.continuation && sc.path === state.continuation.toPath) {
+    const fromPts = PATHS[state.continuation.fromPath].points;
+    const fromPoly = subPolyline(fromPts, 0, state.continuation.fromProgress);
+    const fromEnd = fromPoly[fromPoly.length - 1];
+
+    const toPts = PATHS[sc.path].points;
+    const jProg = projectProg(toPts, fromEnd[0], fromEnd[1]);
+    const toEndProg = jProg + (1 - jProg) * sc.progress;
+    const toPoly = subPolyline(toPts, jProg, toEndProg);
+    const connector = [fromEnd.slice(), toPoly[0].slice()];
+
+    return [
+      { points: fromPoly, color: PATHS[state.continuation.fromPath].color, foot: true },
+      { points: connector, color: PATHS[sc.path].color, foot: false, connector: true },
+      { points: toPoly, color: PATHS[sc.path].color, foot: true },
+    ];
+  }
+
+  return [{ points: subPolyline(PATHS[sc.path].points, 0, sc.progress), color: PATHS[sc.path].color, foot: true }];
+}
+
+/* ============================================================
+   지도 그리기
+   ============================================================ */
+function drawMap() {
+  const routesG = document.getElementById("mapRoutes");
+  const printsG = document.getElementById("mapPrints");
+  const markersG = document.getElementById("mapMarkers");
+  const avatarG = document.getElementById("mapAvatar");
+  const decorG = document.getElementById("mapDecor");
+  [routesG, printsG, markersG, avatarG, decorG].forEach((g) => (g.innerHTML = ""));
+
+  /* 배경 장식: 섬, 나침반, 물결 */
+  el("path", { d: "M60 470 q60 -50 140 -30 q70 18 60 70 q-10 50 -110 44 q-110 -8 -90 -84 Z", fill: "rgba(120,160,110,0.25)" }, decorG);
+  el("path", { d: "M780 430 q50 -40 110 -20 q50 18 30 64 q-26 50 -100 36 q-72 -16 -40 -80 Z", fill: "rgba(120,160,110,0.22)" }, decorG);
+  const comp = el("g", { transform: "translate(925,470)", opacity: "0.55" }, decorG);
+  el("circle", { r: 30, fill: "none", stroke: "#1e8e60", "stroke-width": 2 }, comp);
+  el("path", { d: "M0 -26 L7 0 L0 26 L-7 0 Z", fill: "#ef9c77" }, comp);
+  el("path", { d: "M-26 0 L0 -7 L26 0 L0 7 Z", fill: "#5e7c73" }, comp);
+
+  const scene = SCENES[state.sceneId];
+  const isQ1 = state.sceneId === "q1";
+
+  /* 지나갔다 떠난 길(유령 트레일): 걸어간 만큼만 흐리게 */
+  state.ghosts.forEach((segs) => {
+    segs.forEach((seg) => {
+      if (seg.connector) return;
+      el("path", { class: "route-line ghost", d: pointsToPath(seg.points), stroke: seg.color }, routesG);
+    });
+  });
+
+  if (isQ1) {
+    /* 첫 질문: '방향'만 보여주는 짧은 길잡이. 결과/정답은 숨긴다. */
+    Object.keys(PATHS).forEach((key) => {
+      const p = PATHS[key];
+      const hovered = state.previewPath === key;
+      const frac = hovered ? 0.3 : 0.15;
+      const stub = partialPoints(p.points, frac);
+      const opacity = hovered ? 1 : state.previewPath ? 0.22 : 0.5;
+      el("path", {
+        class: "route-line" + (hovered ? " preview" : ""),
+        d: pointsToPath(stub),
+        stroke: p.color,
+        opacity,
+      }, routesG);
+      const tip = stub[stub.length - 1];
+      const prev = stub[stub.length - 2];
+      const ang = (Math.atan2(tip[1] - prev[1], tip[0] - prev[0]) * 180) / Math.PI;
+      drawArrow(routesG, tip[0], tip[1], ang, p.color, opacity, hovered ? 14 : 9);
+    });
+  } else {
+    /* 진행 중: 지나온 만큼만 그린다 */
+    const segs = journeySegments();
+    segs.forEach((seg) => {
+      const cls = seg.connector ? "route-line connector" : "route-line active";
+      el("path", { class: cls, d: pointsToPath(seg.points), stroke: seg.color }, routesG);
+    });
+    segs.filter((s) => s.foot).forEach((seg) => footprintsAlong(printsG, seg.points, seg.color, 0.92));
+  }
+
+  /* 마커: 출발, 보물상자 */
+  const startG = el("g", { transform: `translate(${START[0]},${START[1]})` }, markersG);
+  el("circle", { r: 14, fill: "#1e8e60", stroke: "#fff", "stroke-width": 4 }, startG);
+  el("text", { class: "marker-label", x: -16, y: 42, "text-anchor": "middle" }, startG).textContent = "출발";
+
+  const found = scene.found;
+  const trG = el("g", { transform: `translate(${TREASURE[0]},${TREASURE[1]})` }, markersG);
+  el("text", { x: 0, y: 12, "text-anchor": "middle", "font-size": found ? 54 : 46, opacity: found ? 1 : 0.85 }, trG).textContent = found ? "💎" : "🗝️";
+  el("text", { class: "marker-label", x: 0, y: 50, "text-anchor": "middle" }, trG).textContent = "보물상자";
+
+  /* 모순 지점 표시 (tens 경로 끝) — 길을 실제로 택했을 때만 */
+  if (state.sceneId === "tens_clash") {
+    const end = PATHS.tens.points[PATHS.tens.points.length - 1];
+    const cl = el("g", { transform: `translate(${end[0]},${end[1] - 8})` }, markersG);
+    el("text", { x: 0, y: 0, "text-anchor": "middle", "font-size": 40 }, cl).textContent = "⚠️";
+    el("text", { class: "marker-label", x: 0, y: 32, "text-anchor": "middle", fill: "#c2603c" }, cl).textContent = "조건 충돌";
+  }
+  /* 제안 깃발 (propose 경로 끝) — 길을 실제로 택했을 때만 */
+  if (state.sceneId.startsWith("propose")) {
+    const end = PATHS.propose.points[PATHS.propose.points.length - 1];
+    const fl = el("g", { transform: `translate(${end[0]},${end[1]})` }, markersG);
+    el("text", { x: 0, y: 0, "text-anchor": "middle", "font-size": 38 }, fl).textContent = "🚩";
+    el("text", { class: "marker-label", x: 6, y: 32, "text-anchor": "middle", fill: "#6f52a8" }, fl).textContent = "새 길 제안";
+  }
+
+  /* 아바타 핀 (현재 위치) — 크게, 흰 배경 원으로 또렷하게 */
+  if (!isQ1) {
+    const segs = journeySegments();
+    if (segs.length) {
+      const lastSeg = segs[segs.length - 1];
+      const pos = pointAlong(lastSeg.points, 1);
+      const av = el("g", { class: "avatar-pin", transform: `translate(${pos.x},${pos.y - 6})` }, avatarG);
+      el("circle", { r: 26, fill: "#ffffff", stroke: lastSeg.color, "stroke-width": 4 }, av);
+      el("text", { x: 0, y: 13, "text-anchor": "middle", "font-size": 38 }, av).textContent = "🧒";
+    }
+  }
+}
+
+/* ============================================================
+   장면 렌더 + 헤더/지도 갱신
+   ============================================================ */
+function render() {
+  const scene = SCENES[state.sceneId];
+  document.getElementById("scene").innerHTML = scene.render(state);
+
+  // 진행 표시 점
+  document.querySelectorAll(".progress-track .dot").forEach((d) => {
+    d.classList.toggle("active", Number(d.dataset.step) <= scene.step);
+  });
+
+  // 문제 수식: 정답 발견 시 A 표시 (A 위치: index 0 = A8의 A, index 3 = 1A의 A)
+  const cells = document.querySelectorAll(".problem-eq .eq-cell");
+  [cells[0], cells[3]].forEach((c) => {
+    if (!c) return;
+    c.textContent = scene.found ? "3" : "A";
+    c.classList.toggle("found", !!scene.found);
+  });
+
+  document.getElementById("mapCaption").textContent = scene.caption;
+  drawMap();
+}
+
+/* ============================================================
+   이벤트 처리
+   ============================================================ */
+function goto(id, recordJourney) {
+  if (recordJourney && JOURNEY_LABEL[state.sceneId]) {
+    state.journey.push(JOURNEY_LABEL[state.sceneId]);
+  }
+  state.previewPath = null;
+  state.sceneId = id;
+  render();
+}
+
+/* 현재 여정을 유령 트레일로 보관(길을 떠날 때) */
+function stashGhost() {
+  const segs = journeySegments();
+  if (segs.length) state.ghosts.push(segs);
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const action = btn.dataset.action;
+
+  if (action === "choosePath") {
+    const key = btn.dataset.path;
+    state.continuation = null;
+    const target = key === "propose" ? "propose" : `${key}_q`;
+    goto(target);
+  }
+
+  else if (action === "advance") {
+    const cur = SCENES[state.sceneId];
+    const next = SCENES[btn.dataset.go];
+    // 다른 길로 갈아탈 때: 현재 위치에서 이어붙이도록 continuation 설정
+    if (cur.path && next.path && cur.path !== next.path) {
+      state.continuation = { fromPath: cur.path, fromProgress: cur.progress, toPath: next.path };
+    }
+    goto(btn.dataset.go, true);
+  }
+
+  else if (action === "goto") {
+    // q1으로 돌아가면 지금까지의 여정을 유령으로 남기고 트레일 초기화
+    if (btn.dataset.go === "q1") {
+      stashGhost();
+      state.continuation = null;
+    }
+    goto(btn.dataset.go);
+  }
+
+  else if (action === "answer") {
+    // 오답/재시도: 인라인 메시지 표시, 버튼 '살펴봄' 표시
+    showInline(btn.dataset.msg);
+    btn.classList.add("tried");
+  }
+
+  else if (action === "submitPropose") {
+    const input = document.getElementById("proposeInput");
+    state.proposalText = input ? input.value : "";
+    goto("propose_sent", true);
+  }
+
+  else if (action === "restart") {
+    state.sceneId = "q1";
+    state.previewPath = null;
+    state.continuation = null;
+    state.ghosts = [];
+    state.proposalText = "";
+    state.journey = [];
+    render();
+  }
+});
+
+/* 인라인 피드백 메시지 (재시도용) */
+function showInline(msg) {
+  const sceneEl = document.getElementById("scene");
+  let box = sceneEl.querySelector(".inline-msg.retry");
+  if (!box) {
+    box = document.createElement("p");
+    box.className = "inline-msg retry";
+    const choices = sceneEl.querySelector(".choices");
+    choices.insertAdjacentElement("afterend", box);
+  }
+  box.textContent = "🧭 " + msg;
+  box.style.animation = "none";
+  void box.offsetWidth;
+  box.style.animation = "";
+}
+
+/* S1 경로 미리보기: hover / focus */
+document.addEventListener("pointerover", (e) => {
+  const c = e.target.closest(".choice[data-path]");
+  if (!c || state.sceneId !== "q1") return;
+  setPreview(c.dataset.path);
+});
+document.addEventListener("focusin", (e) => {
+  const c = e.target.closest(".choice[data-path]");
+  if (!c || state.sceneId !== "q1") return;
+  setPreview(c.dataset.path);
+});
+document.addEventListener("pointerout", (e) => {
+  const c = e.target.closest(".choice[data-path]");
+  if (!c || state.sceneId !== "q1") return;
+  if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".choice[data-path]")) return;
+  clearPreview();
+});
+
+function setPreview(key) {
+  if (state.previewPath === key) return;
+  state.previewPath = key;
+  document.querySelectorAll(".choice[data-path]").forEach((c) => {
+    c.classList.toggle("is-previewing", c.dataset.path === key);
+  });
+  document.getElementById("mapCaption").textContent = "미리보기 · " + PATHS[key].preview;
+  drawMap();
+}
+function clearPreview() {
+  if (!state.previewPath) return;
+  state.previewPath = null;
+  document.querySelectorAll(".choice[data-path]").forEach((c) => c.classList.remove("is-previewing"));
+  document.getElementById("mapCaption").textContent = SCENES.q1.caption;
+  drawMap();
+}
+
+/* 시작 */
+render();
+  </script>
+</body>
+</html>
